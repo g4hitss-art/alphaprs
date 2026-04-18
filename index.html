@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Alpha PRs">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Alpha PRs v1.6</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0b1622;
+  --surface: #111f30;
+  --card: #162840;
+  --border: #1e3550;
+  --blue: #0ea5e9;
+  --blue2: #0284c7;
+  --orange: #f97316;
+  --text: #f0f4f8;
+  --dim: #4a7fa5;
+  --subtle: #7ab3cc;
+  --green: #22d3a0;
+  --red: #f43f5e;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Barlow', sans-serif;
+  min-height: 100vh;
+  min-height: -webkit-fill-available;
+}
+
+/* ── APP SHELL ── */
+#app { display: flex; flex-direction: column; height: 100vh; height: -webkit-fill-available; }
+
+#header {
+  padding: calc(var(--safe-top) + 14px) 20px 14px;
+  background: linear-gradient(135deg, #0b1622 0%, #0f1e30 100%);
+  border-bottom: 2px solid var(--blue);
+  display: flex; align-items: center; gap: 12px; flex-shrink: 0;
+}
+#header .logo-mark {
+  width: 36px; height: 36px; border-radius: 8px;
+  background: linear-gradient(135deg, #ef4444, #b91c1c);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(239,68,68,0.5);
+}
+#header .logo-text h1 {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 24px; font-weight: 900; color: var(--text);
+  text-transform: uppercase; letter-spacing: 1.5px; line-height: 1;
+}
+#header .logo-text h1 span { color: var(--blue); }
+#header .logo-text p {
+  font-size: 9px; color: var(--dim); letter-spacing: 3px;
+  text-transform: uppercase; margin-top: 1px;
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 600;
+}
+
+#tabs {
+  display: flex; background: var(--surface);
+  border-bottom: 1px solid var(--border); flex-shrink: 0;
+}
+.tab-btn {
+  flex: 1; padding: 14px 8px; border: none; background: none;
+  color: var(--dim); font-family: 'Barlow Condensed', sans-serif;
+  font-size: 14px; font-weight: 700; letter-spacing: 2px;
+  text-transform: uppercase; cursor: pointer;
+  border-bottom: 3px solid transparent; transition: all 0.2s;
+}
+.tab-btn.active {
+  color: var(--blue); border-bottom-color: var(--blue);
+  background: rgba(14,165,233,0.06);
+}
+
+#content {
+  flex: 1; overflow-y: auto;
+  padding: 18px 16px calc(var(--safe-bottom) + 24px);
+}
+
+/* ── LABELS ── */
+.label {
+  font-size: 10px; letter-spacing: 3px; color: var(--blue);
+  text-transform: uppercase; margin-bottom: 10px;
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 700;
+}
+
+/* ── CARDS ── */
+.card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 14px; padding: 15px 16px; margin-bottom: 10px;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.3);
+}
+.card.pr-card {
+  display: flex; align-items: center; gap: 14px; padding: 13px 16px;
+  cursor: pointer; transition: all 0.15s;
+  border-left: 3px solid var(--blue);
+}
+.card.pr-card:active { background: rgba(14,165,233,0.08); transform: scale(0.99); }
+
+/* ── PR DISPLAY ── */
+.pr-name {
+  font-size: 15px; font-weight: 600; color: var(--text);
+  flex: 1; line-height: 1.3;
+}
+.pr-date { font-size: 10px; color: var(--dim); margin-top: 3px; letter-spacing: 1px; text-transform: uppercase; }
+.pr-weight { text-align: right; flex-shrink: 0; }
+.pr-num {
+  font-size: 30px; font-weight: 900; color: var(--blue);
+  font-family: 'Barlow Condensed', sans-serif; letter-spacing: -0.5px;
+  line-height: 1;
+}
+.pr-unit { font-size: 11px; color: var(--dim); letter-spacing: 1px; text-transform: uppercase; }
+
+/* ── PHOTO ZONE ── */
+#photo-zone {
+  width: 100%; aspect-ratio: 16/9; border-radius: 16px;
+  border: 2px dashed rgba(14,165,233,0.35);
+  background: linear-gradient(135deg, var(--surface) 0%, var(--card) 100%);
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 10px; margin-bottom: 12px;
+  overflow: hidden; position: relative; cursor: pointer;
+}
+#photo-zone img { width: 100%; height: 100%; object-fit: cover; }
+#photo-zone .overlay {
+  position: absolute; inset: 0; background: rgba(11,22,34,0.65);
+  display: flex; align-items: center; justify-content: center;
+}
+#photo-zone .icon { font-size: 38px; }
+#photo-zone .ph-text { font-size: 14px; color: var(--subtle); font-weight: 500; }
+#photo-zone .ph-sub { font-size: 11px; color: var(--dim); }
+
+/* ── PHOTO BUTTONS ── */
+.photo-btns { display: flex; gap: 8px; margin-bottom: 16px; }
+.photo-btn {
+  flex: 1; padding: 12px; border-radius: 12px;
+  border: 1px solid var(--border); background: var(--surface);
+  color: var(--subtle); font-family: 'Barlow Condensed', sans-serif;
+  font-size: 14px; font-weight: 700; letter-spacing: 1px;
+  cursor: pointer; text-transform: uppercase; transition: all 0.15s;
+}
+.photo-btn:active { border-color: var(--blue); color: var(--blue); }
+
+/* ── RESULTS ── */
+.result-row {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 14px; padding: 14px 16px; margin-bottom: 10px;
+  border-left: 3px solid var(--dim); box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+}
+.result-row.has-pr { border-left-color: var(--blue); }
+.result-row.is-new { border-left-color: var(--green); background: rgba(34,211,160,0.05); }
+.result-name { font-size: 16px; font-weight: 700; color: var(--text); }
+.result-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.badge {
+  font-size: 10px; padding: 3px 9px; border-radius: 8px;
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 700;
+  letter-spacing: 1px; flex-shrink: 0;
+}
+.badge-pr { background: rgba(14,165,233,0.15); color: var(--blue); border: 1px solid rgba(14,165,233,0.3); }
+.badge-new { background: rgba(34,211,160,0.15); color: var(--green); border: 1px solid rgba(34,211,160,0.3); }
+.badge-none { background: rgba(74,127,165,0.1); color: var(--dim); border: 1px solid var(--border); }
+.result-pr-info {
+  margin-top: 6px; font-size: 13px; color: var(--subtle);
+}
+.result-pr-info strong {
+  color: var(--blue); font-family: 'Barlow Condensed', sans-serif;
+  font-size: 16px; font-weight: 800;
+}
+
+/* ── WEIGHT INPUT ROW ── */
+.w-row { display: flex; gap: 8px; margin-top: 12px; align-items: center; }
+.w-input {
+  flex: 1; background: rgba(0,0,0,0.35); border: 1px solid var(--border);
+  border-radius: 10px; padding: 12px 14px; color: var(--text);
+  font-size: 20px; font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700; outline: none;
+}
+.w-input:focus { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(14,165,233,0.2); }
+.w-unit {
+  background: var(--surface); border: 1px solid var(--blue);
+  border-radius: 10px; padding: 12px 14px; color: var(--blue);
+  font-size: 14px; cursor: pointer;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700; letter-spacing: 1px;
+}
+
+/* ── BUTTONS ── */
+.btn-save-pr {
+  width: 100%; margin-top: 10px; padding: 13px; border-radius: 10px;
+  border: none; background: linear-gradient(135deg, #0ea5e9, #0284c7);
+  color: white; font-weight: 800; font-size: 14px; cursor: pointer;
+  font-family: 'Barlow Condensed', sans-serif; letter-spacing: 2px;
+  text-transform: uppercase; box-shadow: 0 4px 16px rgba(14,165,233,0.35);
+}
+.btn-primary {
+  width: 100%; padding: 16px; border-radius: 14px; border: none;
+  background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+  color: white; font-weight: 800; font-size: 16px; cursor: pointer;
+  font-family: 'Barlow Condensed', sans-serif; letter-spacing: 2.5px;
+  text-transform: uppercase; margin-top: 4px;
+  box-shadow: 0 4px 20px rgba(14,165,233,0.4);
+}
+.btn-primary:disabled { background: var(--border); color: var(--dim); cursor: default; box-shadow: none; }
+.btn-ghost {
+  background: none; border: none; color: var(--dim);
+  cursor: pointer; font-family: 'Barlow', sans-serif;
+  font-size: 13px; padding: 8px 0;
+}
+.btn-scan {
+  width: 100%; padding: 15px; border-radius: 14px; border: none;
+  background: linear-gradient(135deg, var(--orange), #ea580c);
+  color: white; font-weight: 800; font-size: 15px; cursor: pointer;
+  font-family: 'Barlow Condensed', sans-serif; letter-spacing: 2px;
+  text-transform: uppercase; margin-bottom: 4px;
+  box-shadow: 0 4px 20px rgba(249,115,22,0.35);
+}
+
+/* ── SPINNER ── */
+@keyframes spin { to { transform: rotate(360deg); } }
+.spinner {
+  width: 18px; height: 18px; border: 2px solid rgba(14,165,233,0.3);
+  border-top-color: var(--blue); border-radius: 50%;
+  animation: spin 0.7s linear infinite; display: inline-block; vertical-align: middle;
+}
+
+/* ── MODAL ── */
+#modal-overlay {
+  position: fixed; inset: 0; background: rgba(11,22,34,0.88);
+  display: flex; align-items: flex-end; z-index: 100;
+  opacity: 0; pointer-events: none; transition: opacity 0.2s;
+}
+#modal-overlay.open { opacity: 1; pointer-events: all; }
+#modal {
+  background: #111f30; border-radius: 22px 22px 0 0;
+  padding: 24px 20px calc(var(--safe-bottom) + 24px);
+  width: 100%; border-top: 3px solid var(--blue);
+  transform: translateY(100%); transition: transform 0.28s cubic-bezier(.4,0,.2,1);
+  box-shadow: 0 -12px 50px rgba(0,0,0,0.6);
+}
+#modal-overlay.open #modal { transform: translateY(0); }
+#modal h3 {
+  font-size: 22px; color: var(--text); margin-bottom: 18px;
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 900;
+  text-transform: uppercase; letter-spacing: 1.5px;
+}
+
+/* ── API SCREEN ── */
+#api-screen {
+  position: fixed; inset: 0;
+  background: linear-gradient(180deg, #0b1622 0%, #060e18 100%);
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; padding: 32px 24px; z-index: 200;
+}
+#api-screen .api-logo {
+  width: 70px; height: 70px; border-radius: 18px;
+  background: linear-gradient(135deg, #ef4444, #b91c1c);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 34px; margin-bottom: 20px;
+  box-shadow: 0 8px 30px rgba(239,68,68,0.5);
+}
+#api-screen h2 {
+  font-size: 34px; color: var(--text); margin-bottom: 6px;
+  font-family: 'Barlow Condensed', sans-serif; font-weight: 900;
+  text-transform: uppercase; letter-spacing: 2px; text-align: center;
+}
+#api-screen h2 span { color: var(--blue); }
+#api-screen p {
+  font-size: 13px; color: var(--subtle); text-align: center;
+  margin-bottom: 28px; line-height: 1.7; max-width: 300px;
+}
+#api-key-input {
+  width: 100%; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 14px; padding: 15px; color: var(--text);
+  font-size: 13px; font-family: monospace; outline: none; margin-bottom: 12px;
+}
+#api-key-input:focus { border-color: var(--blue); }
+
+/* ── EMPTY STATE ── */
+.empty { text-align: center; padding: 50px 20px; }
+.empty .big { font-size: 50px; margin-bottom: 14px; }
+.empty p { color: var(--dim); font-size: 15px; }
+.empty p.sub { font-size: 12px; margin-top: 6px; color: var(--border); }
+
+.divider { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+
+/* ── PR CELEBRATE ── */
+@keyframes pop { 0%{transform:scale(0.85);opacity:0} 60%{transform:scale(1.04)} 100%{transform:scale(1);opacity:1} }
+.pop { animation: pop 0.35s ease forwards; }
+</style>
+</head>
+<body>
+
+<!-- API KEY SCREEN -->
+<div id="api-screen">
+  <div class="api-logo">⚡</div>
+  <h2>Alpha<span>.</span>PRs</h2>
+  <p>Ingresa tu API key de Anthropic para activar el escaneo de ejercicios con IA. Se guarda solo en este dispositivo.</p>
+  <input id="api-key-input" type="password" placeholder="sk-ant-..." autocomplete="off" spellcheck="false">
+  <button class="btn-primary" onclick="saveApiKey()">Activar</button>
+  <button class="btn-ghost" style="margin-top:10px;width:100%;text-align:center" onclick="skipApiKey()">Continuar sin IA (solo PRs manuales)</button>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" style="display:none">
+  <div id="header">
+    <div class="logo-mark">⚡</div>
+    <div class="logo-text">
+      <h1>Alpha<span>.</span>PRs</h1>
+      <p>Alpha CrossFit · Diego &nbsp;·&nbsp; <span style="color:var(--green);font-size:9px">v1.6</span></p>
+    </div>
+    <div style="margin-left:auto;display:flex;gap:6px;flex-shrink:0">
+      <button onclick="clearCache()" style="background:none;border:1px solid var(--border);border-radius:8px;padding:6px 10px;color:var(--dim);font-size:11px;cursor:pointer;font-family:inherit;letter-spacing:1px">🔄</button>
+      <button onclick="resetApiKey()" style="background:none;border:1px solid var(--border);border-radius:8px;padding:6px 10px;color:var(--dim);font-size:11px;cursor:pointer;font-family:inherit;letter-spacing:1px">🔑</button>
+    </div>
+  </div>
+  <div id="tabs">
+    <button class="tab-btn active" onclick="switchTab('scan')" id="tab-scan">📸 Escanear</button>
+    <button class="tab-btn" onclick="switchTab('prs')" id="tab-prs">🏆 Mis PRs</button>
+  </div>
+  <div id="content"></div>
+</div>
+
+<!-- MODAL -->
+<div id="modal-overlay" onclick="closeModal(event)">
+  <div id="modal">
+    <h3 id="modal-title">PR</h3>
+    <input id="modal-exercise" type="hidden">
+    <div style="margin-bottom:14px">
+      <p class="label">Ejercicio</p>
+      <div id="modal-exercise-display" style="font-size:17px;color:var(--text);font-weight:700;min-height:28px"></div>
+    </div>
+    <div style="margin-bottom:14px">
+      <p class="label">Peso</p>
+      <div class="w-row">
+        <input class="w-input" id="modal-weight" type="number" placeholder="0" min="1" max="999">
+        <button class="w-unit" id="modal-unit-btn" onclick="toggleUnit()">LBS</button>
+      </div>
+    </div>
+    <div style="margin-bottom:20px">
+      <p class="label">Fecha</p>
+      <input class="w-input" id="modal-date" type="date" style="font-size:15px">
+    </div>
+    <button class="btn-primary" onclick="saveModalPR()">Guardar PR</button>
+    <button class="btn-ghost" style="width:100%;text-align:center;margin-top:10px" onclick="closeModal()">Cancelar</button>
+  </div>
+</div>
+
+<script>
+// ── STATE ──────────────────────────────────────────────
+let prs = {};
+let apiKey = "";
+let currentTab = "scan";
+let modalUnit = "lbs";
+let scanResults = [];
+let photoData = null;
+let photoPreview = null;
+
+const DEFAULT_PRS = {
+  "Snatch": { weight: 145, unit: "lbs", date: "2026-04-16" },
+  "S/A DB Shoulder to Overhead": { weight: 35, unit: "lbs", date: "2026-04-15" }
+};
+
+// ── INIT ───────────────────────────────────────────────
+window.onload = () => {
+  const saved = localStorage.getItem("alpha-prs-v2");
+  if (!saved) {
+    prs = { ...DEFAULT_PRS };
+    localStorage.setItem("alpha-prs-v2", JSON.stringify(prs));
+  } else {
+    prs = JSON.parse(saved);
+  }
+  apiKey = localStorage.getItem("alpha-api-key") || "";
+  if (apiKey) showApp();
+};
+
+function showApp() {
+  document.getElementById("api-screen").style.display = "none";
+  document.getElementById("app").style.display = "flex";
+  renderTab();
+}
+
+function saveApiKey() {
+  const v = document.getElementById("api-key-input").value.trim();
+  if (!v.startsWith("sk-")) { alert("La API key debe empezar con sk-ant-"); return; }
+  apiKey = v;
+  localStorage.setItem("alpha-api-key", v);
+  showApp();
+}
+function skipApiKey() { showApp(); }
+
+function clearCache() {
+  if(confirm("¿Limpiar caché y recargar la app?\n\nTus PRs guardados NO se borran.")) {
+    // Force reload bypassing cache
+    window.location.href = window.location.href.split('?')[0] + '?v=' + Date.now();
+  }
+}
+
+function resetApiKey() {
+  if(confirm("¿Cambiar la API key?")) {
+    localStorage.removeItem("alpha-api-key");
+    apiKey = "";
+    document.getElementById("app").style.display = "none";
+    document.getElementById("api-screen").style.display = "flex";
+    document.getElementById("api-key-input").value = "";
+  }
+}
+
+// ── TABS ───────────────────────────────────────────────
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById("tab-" + tab).classList.add("active");
+  renderTab();
+}
+function renderTab() {
+  currentTab === "scan" ? renderScan() : renderPRs();
+}
+
+// ── SCAN TAB ──────────────────────────────────────────
+function renderScan() {
+  const c = document.getElementById("content");
+  const hasPhoto = !!photoPreview;
+  const hasResults = scanResults.length > 0;
+
+  let html = `<p class="label">Fotografía del board o ejercicio</p>`;
+
+  // Photo zone
+  html += `<div id="photo-zone" onclick="triggerCamera()">`;
+  if (hasPhoto) {
+    html += `<img src="${photoPreview}" alt="board">
+             <div class="overlay">
+               <span style="font-size:13px;color:white;background:rgba(0,0,0,0.55);padding:7px 14px;border-radius:10px;font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:1px">CAMBIAR FOTO</span>
+             </div>`;
+  } else {
+    html += `<span class="icon">📷</span>
+             <p class="ph-text">Toca para tomar foto</p>
+             <p class="ph-sub">La IA identifica los ejercicios</p>`;
+  }
+  html += `</div>`;
+
+  // Hidden inputs
+  html += `<input type="file" id="file-camera" accept="image/*" capture="environment" style="display:none" onchange="handlePhoto(event)">
+           <input type="file" id="file-gallery" accept="image/*" style="display:none" onchange="handlePhoto(event)">`;
+
+  // Buttons
+  html += `<div class="photo-btns">
+    <button class="photo-btn" onclick="triggerCamera()">📸 Cámara</button>
+    <button class="photo-btn" onclick="triggerGallery()">🖼️ Galería</button>
+  </div>`;
+
+  // Scan button
+  if (hasPhoto && !hasResults) {
+    html += `<button class="btn-scan" id="scan-btn" onclick="doScan()">⚡ Analizar ejercicios</button>`;
+  }
+
+  // Results
+  if (hasResults) {
+    html += `<hr class="divider"><p class="label">Ejercicios detectados</p>`;
+    scanResults.forEach((r, i) => {
+      const pr = prs[r.exercise];
+      const hasPR = !!pr;
+      const isNew = r.newPR === true;
+      const unit = r.unit || (hasPR ? pr.unit : "lbs");
+      html += `
+      <div class="result-row ${isNew ? "is-new pop" : hasPR ? "has-pr" : ""}" id="res-${i}">
+        <div class="result-top">
+          <span class="result-name">${r.exercise}</span>
+          <span class="badge ${isNew ? "badge-new" : hasPR ? "badge-pr" : "badge-none"}">
+            ${isNew ? "🔥 NUEVO PR" : hasPR ? "PR" : "SIN RÉCORD"}
+          </span>
+        </div>
+        <p class="result-pr-info">
+          ${hasPR
+            ? `Máximo: <strong>${pr.weight} ${pr.unit.toUpperCase()}</strong> · ${fmtDate(pr.date)}`
+            : `<span style="color:var(--dim)">Sin récord guardado aún</span>`
+          }
+        </p>
+        <div class="w-row">
+          <input class="w-input" type="number" id="inp-${i}" placeholder="${hasPR ? pr.weight : "0"}" min="1" max="999">
+          <button class="w-unit" id="unit-${i}" onclick="toggleResUnit(${i})">${unit.toUpperCase()}</button>
+        </div>
+        <button class="btn-save-pr" onclick="updateFromScan(${i},'${r.exercise.replace(/'/g,"\\'")}')">
+          ${isNew ? "✓ GUARDADO" : hasPR ? "ACTUALIZAR PR" : "GUARDAR PRIMER PR"}
+        </button>
+      </div>`;
+    });
+  }
+
+  if (hasPhoto) {
+    html += `<button class="btn-ghost" style="width:100%;text-align:center;margin-top:8px;color:var(--dim)" onclick="resetScan()">↺ Nueva foto</button>`;
+  }
+
+  c.innerHTML = html;
+}
+
+function triggerCamera() {
+  setTimeout(() => { const i = document.getElementById("file-camera"); if(i) i.click(); }, 10);
+}
+function triggerGallery() {
+  setTimeout(() => { const i = document.getElementById("file-gallery"); if(i) i.click(); }, 10);
+}
+function handlePhoto(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    photoPreview = ev.target.result;
+    photoData = { b64: ev.target.result.split(",")[1], type: file.type };
+    scanResults = [];
+    renderScan();
+  };
+  reader.readAsDataURL(file);
+}
+
+async function doScan() {
+  if (!photoData) return;
+  if (!apiKey) { alert("Necesitas tu API key para escanear."); return; }
+  const btn = document.getElementById("scan-btn");
+  if (btn) { btn.innerHTML = `<span class="spinner"></span> Analizando...`; btn.disabled = true; }
+  try {
+    const res = await fetch("/.netlify/functions/analyze", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        imageData: photoData.b64,
+        mediaType: photoData.type,
+        apiKey: apiKey
+      })
+    });
+    if (!res.ok) {
+      const errBody = await res.text();
+      throw new Error("HTTP " + res.status + ": " + errBody.substring(0, 200));
+    }
+    const data = await res.json();
+    const text = data.content?.find(b => b.type === "text")?.text || '{"exercises":[]}';
+    const parsed = JSON.parse(text.replace(/```json|```/g, "").trim());
+    scanResults = (parsed.exercises || []).map(ex => ({ exercise: ex, newPR: false, unit: prs[ex]?.unit || "lbs" }));
+  } catch(err) {
+    scanResults = [];
+    let msg = "Error al analizar.\n\n";
+    if (err && err.message) msg += "Detalle: " + err.message;
+    try {
+      // Try to get more info from response
+      const errText = await res.text().catch(() => "");
+      if (errText) msg += "\n\nRespuesta API:\n" + errText.substring(0, 300);
+    } catch(e) {}
+    alert(msg);
+  }
+  renderScan();
+}
+
+function toggleResUnit(i) {
+  const btn = document.getElementById(`unit-${i}`);
+  if (!btn) return;
+  const cur = btn.textContent.trim().toLowerCase();
+  btn.textContent = cur === "lbs" ? "KG" : "LBS";
+  if (scanResults[i]) scanResults[i].unit = cur === "lbs" ? "kg" : "lbs";
+}
+
+function updateFromScan(i, exercise) {
+  const inp = document.getElementById(`inp-${i}`);
+  const unitBtn = document.getElementById(`unit-${i}`);
+  const weight = parseFloat(inp?.value);
+  const unit = unitBtn?.textContent.trim().toLowerCase() || "lbs";
+  if (!weight || weight <= 0) { alert("Ingresa un peso válido"); return; }
+  const existing = prs[exercise];
+  let isNew = !existing;
+  if (existing) {
+    const oldKg = existing.unit === "kg" ? existing.weight : existing.weight * 0.4536;
+    const newKg = unit === "kg" ? weight : weight * 0.4536;
+    isNew = newKg > oldKg;
+  }
+  prs[exercise] = { weight, unit, date: new Date().toISOString().slice(0, 10) };
+  localStorage.setItem("alpha-prs-v2", JSON.stringify(prs));
+  if (scanResults[i]) scanResults[i].newPR = isNew;
+  renderScan();
+  if (isNew) setTimeout(() => document.getElementById(`res-${i}`)?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 100);
+}
+
+function resetScan() {
+  photoData = null; photoPreview = null; scanResults = [];
+  renderScan();
+}
+
+// ── PRs TAB ──────────────────────────────────────────
+function renderPRs() {
+  const c = document.getElementById("content");
+  const entries = Object.entries(prs).sort((a, b) => a[0].localeCompare(b[0]));
+
+  if (!entries.length) {
+    c.innerHTML = `
+      <div class="empty">
+        <div class="big">🏆</div>
+        <p>Sin récords aún</p>
+        <p class="sub">Escanea un WOD o agrega tu primer PR</p>
+      </div>
+      <button class="btn-primary" onclick="openModal()">+ Agregar PR manual</button>`;
+    return;
+  }
+
+  let html = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <p class="label" style="margin:0">${entries.length} ejercicio${entries.length!==1?"s":""}</p>
+      <button class="btn-ghost" style="color:var(--blue);font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:1px;font-size:14px" onclick="openModal()">+ AGREGAR</button>
+    </div>`;
+
+  entries.forEach(([exercise, data]) => {
+    html += `
+    <div class="card pr-card" onclick="openModal('${exercise.replace(/'/g,"\\'")}')">
+      <div style="flex:1;min-width:0">
+        <p class="pr-name">${exercise}</p>
+        <p class="pr-date">${fmtDate(data.date)}</p>
+      </div>
+      <div class="pr-weight">
+        <p class="pr-num">${data.weight}</p>
+        <p class="pr-unit">${data.unit}</p>
+      </div>
+    </div>`;
+  });
+
+  html += `
+    <hr class="divider">
+    <button class="btn-ghost" style="width:100%;text-align:center;font-size:12px;color:var(--border)" onclick="if(confirm('¿Borrar todos los PRs? No se puede deshacer.'))clearAll()">
+      Borrar todos los datos
+    </button>`;
+
+  c.innerHTML = html;
+}
+
+// ── MODAL ─────────────────────────────────────────────
+function openModal(exercise = "") {
+  const ex = prs[exercise];
+  document.getElementById("modal-title").textContent = ex ? "Editar PR" : "Nuevo PR";
+  document.getElementById("modal-exercise").value = exercise;
+  modalUnit = ex ? ex.unit : "lbs";
+  document.getElementById("modal-unit-btn").textContent = modalUnit.toUpperCase();
+  document.getElementById("modal-weight").value = ex ? ex.weight : "";
+  document.getElementById("modal-date").value = ex ? ex.date : new Date().toISOString().slice(0,10);
+  if (exercise) {
+    document.getElementById("modal-exercise-display").innerHTML = `<span style="color:var(--blue)">${exercise}</span>`;
+  } else {
+    document.getElementById("modal-exercise-display").innerHTML =
+      `<input class="w-input" id="modal-ex-name" placeholder="ej: Back Squat" style="font-size:15px;margin-top:4px">`;
+  }
+  document.getElementById("modal-overlay").classList.add("open");
+  setTimeout(() => {
+    const inp = document.getElementById("modal-weight");
+    if (inp) inp.focus();
+  }, 300);
+}
+
+function closeModal(e) {
+  if (e && e.target !== document.getElementById("modal-overlay")) return;
+  document.getElementById("modal-overlay").classList.remove("open");
+}
+
+function toggleUnit() {
+  modalUnit = modalUnit === "lbs" ? "kg" : "lbs";
+  document.getElementById("modal-unit-btn").textContent = modalUnit.toUpperCase();
+}
+
+function saveModalPR() {
+  let exercise = document.getElementById("modal-exercise").value;
+  const nameInp = document.getElementById("modal-ex-name");
+  if (nameInp) exercise = nameInp.value.trim();
+  const weight = parseFloat(document.getElementById("modal-weight").value);
+  const date = document.getElementById("modal-date").value;
+  if (!exercise) { alert("Ingresa el nombre del ejercicio"); return; }
+  if (!weight || weight <= 0) { alert("Ingresa un peso válido"); return; }
+  prs[exercise] = { weight, unit: modalUnit, date };
+  localStorage.setItem("alpha-prs-v2", JSON.stringify(prs));
+  document.getElementById("modal-overlay").classList.remove("open");
+  renderTab();
+}
+
+// ── UTILS ─────────────────────────────────────────────
+function fmtDate(iso) {
+  if (!iso) return "—";
+  const d = new Date(iso + "T12:00:00");
+  return d.toLocaleDateString("es-CO", { day: "numeric", month: "short", year: "numeric" }).toUpperCase();
+}
+function clearAll() {
+  prs = {};
+  localStorage.removeItem("alpha-prs-v2");
+  renderTab();
+}
+
+// Expose
+window.switchTab=switchTab; window.triggerCamera=triggerCamera; window.triggerGallery=triggerGallery;
+window.handlePhoto=handlePhoto; window.doScan=doScan; window.toggleResUnit=toggleResUnit;
+window.updateFromScan=updateFromScan; window.resetScan=resetScan; window.openModal=openModal;
+window.closeModal=closeModal; window.toggleUnit=toggleUnit; window.saveModalPR=saveModalPR;
+window.saveApiKey=saveApiKey; window.resetApiKey=resetApiKey; window.clearCache=clearCache; window.skipApiKey=skipApiKey; window.clearAll=clearAll;
+</script>
+</body>
+</html>
